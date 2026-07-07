@@ -10,4 +10,9 @@ public class HomeController {
     public String index() {
         return "index";
     }
+
+    @GetMapping("/data-dashboard")
+    public String dataDashboard() {
+        return "data-dashboard";
+    }
 }

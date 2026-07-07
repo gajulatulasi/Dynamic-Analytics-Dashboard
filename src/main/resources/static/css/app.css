@@ -160,6 +160,20 @@ button:disabled {
     background: rgba(255, 255, 255, 0.08);
 }
 
+.top-link {
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+    color: white;
+    font-weight: 700;
+    min-height: 38px;
+    padding: 9px 14px;
+    text-decoration: none;
+}
+
+.top-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
 .icon-btn {
     width: 34px;
     min-height: 34px;
@@ -369,6 +383,82 @@ button:disabled {
     max-height: 280px;
 }
 
+.table-dashboard-shell {
+    display: grid;
+    gap: 22px;
+    padding: 22px;
+}
+
+.table-picker-panel {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) 180px auto;
+    gap: 16px;
+    align-items: end;
+}
+
+.data-browser {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 16px;
+}
+
+.data-browser-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.data-browser-heading h2,
+.data-browser-heading p {
+    margin: 0;
+}
+
+.data-browser-heading p {
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.row-count {
+    background: #e0f2fe;
+    border-radius: 999px;
+    color: #075985;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 6px 10px;
+    white-space: nowrap;
+}
+
+.field-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0;
+}
+
+.field-badges span {
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    border-radius: 999px;
+    color: #166534;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 6px 10px;
+}
+
+.field-badges small {
+    color: #64748b;
+    font-weight: 700;
+}
+
+.raw-table-wrap {
+    max-height: 580px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -411,5 +501,13 @@ th {
 
     .stats-grid {
         grid-template-columns: repeat(2, minmax(120px, 1fr));
+    }
+
+    .table-picker-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .data-browser-heading {
+        flex-direction: column;
     }
 }

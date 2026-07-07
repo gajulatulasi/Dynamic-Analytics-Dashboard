@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Database Table Dashboard</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <h1>Database Table Dashboard</h1>
+        <p>Select a database table and browse its fields and records.</p>
+    </div>
+    <a class="top-link" href="/">Analytics Dashboard</a>
+</header>
+
+<main class="table-dashboard-shell">
+    <section class="panel table-picker-panel">
+        <div>
+            <h2>Available Tables</h2>
+            <label for="dataTableSelect">Database table</label>
+            <select id="dataTableSelect">
+                <option value="">Loading tables...</option>
+            </select>
+        </div>
+        <div>
+            <label for="dataLimitInput">Rows to show</label>
+            <input id="dataLimitInput" type="number" min="1" max="1000" value="100">
+        </div>
+        <button id="loadTableDataBtn" type="button">Load Table Data</button>
+    </section>
+
+    <section class="data-browser">
+        <div class="data-browser-heading">
+            <div>
+                <h2 id="selectedTableHeading">Select a table</h2>
+                <p id="selectedTableSubtitle">Table fields will appear as headings after loading data.</p>
+            </div>
+            <span id="dataRowCount" class="row-count"></span>
+        </div>
+
+        <div id="fieldBadges" class="field-badges"></div>
+        <div id="dataStatus" class="status"></div>
+
+        <div class="table-wrap raw-table-wrap">
+            <table id="rawDataTable"></table>
+        </div>
+    </section>
+</main>
+
+<script src="/js/data-dashboard.js"></script>
+</body>
+</html>

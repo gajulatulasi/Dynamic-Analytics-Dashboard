@@ -1,9 +1,11 @@
 package com.example.dashboard.service;
 
 import com.example.dashboard.dto.AggregationType;
+import com.example.dashboard.dto.ColumnInfo;
 import com.example.dashboard.dto.DashboardQueryRequest;
 import com.example.dashboard.dto.FilterCriterion;
 import com.example.dashboard.dto.FilterOperator;
+import com.example.dashboard.dto.TableDataResponse;
 import org.springframework.stereotype.Service;
 
 import javax.sql.DataSource;
@@ -54,6 +56,32 @@ public class DashboardQueryService {
             }
         } catch (SQLException ex) {
             throw new IllegalStateException("Unable to execute dashboard query", ex);
+        }
+    }
+
+    public TableDataResponse readTableData(String tableName, Integer limit) {
+        if (!metadataService.tableExists(tableName)) {
+            throw new IllegalArgumentException("Unknown table: " + tableName);
+        }
+
+        List<ColumnInfo> columns = metadataService.listColumns(tableName);
+        String sql = "SELECT * FROM " + quoteIdentifier(tableName) + " LIMIT " + safeLimit(limit);
+
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rs = statement.executeQuery()) {
+            ResultSetMetaData metadata = rs.getMetaData();
+            List<Map<String, Object>> rows = new ArrayList<>();
+            while (rs.next()) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                for (int i = 1; i <= metadata.getColumnCount(); i++) {
+                    row.put(metadata.getColumnLabel(i), rs.getObject(i));
+                }
+                rows.add(row);
+            }
+            return new TableDataResponse(tableName, columns, rows);
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Unable to read table data for " + tableName, ex);
         }
     }
 
