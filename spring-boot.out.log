@@ -1,0 +1,57 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< com.example:d3-analytics-dashboard >-----------------
+[INFO] Building d3-analytics-dashboard 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.3.5:run (default-cli) > test-compile @ d3-analytics-dashboard >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ d3-analytics-dashboard ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 4 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ d3-analytics-dashboard ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ d3-analytics-dashboard ---
+[INFO] skip non existing resourceDirectory C:\Users\Gajula Tulasi\OneDrive\Desktop\d3js proj new\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ d3-analytics-dashboard ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] <<< spring-boot:3.3.5:run (default-cli) < test-compile @ d3-analytics-dashboard <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.3.5:run (default-cli) @ d3-analytics-dashboard ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-07-07T12:26:31.849+05:30  INFO 968 --- [d3-analytics-dashboard] [           main] c.e.dashboard.DashboardApplication       : Starting DashboardApplication using Java 21.0.2 with PID 968 (C:\Users\Gajula Tulasi\OneDrive\Desktop\d3js proj new\target\classes started by Gajula Tulasi in C:\Users\Gajula Tulasi\OneDrive\Desktop\d3js proj new)
+2026-07-07T12:26:31.861+05:30  INFO 968 --- [d3-analytics-dashboard] [           main] c.e.dashboard.DashboardApplication       : No active profile set, falling back to 1 default profile: "default"
+2026-07-07T12:26:36.538+05:30  INFO 968 --- [d3-analytics-dashboard] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-07-07T12:26:36.602+05:30  INFO 968 --- [d3-analytics-dashboard] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-07-07T12:26:36.604+05:30  INFO 968 --- [d3-analytics-dashboard] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.31]
+2026-07-07T12:26:36.933+05:30  INFO 968 --- [d3-analytics-dashboard] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-07-07T12:26:36.939+05:30  INFO 968 --- [d3-analytics-dashboard] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 4868 ms
+2026-07-07T12:26:37.516+05:30  INFO 968 --- [d3-analytics-dashboard] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-07-07T12:26:38.196+05:30  INFO 968 --- [d3-analytics-dashboard] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@73971965
+2026-07-07T12:26:38.206+05:30  INFO 968 --- [d3-analytics-dashboard] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-07-07T12:26:38.512+05:30  INFO 968 --- [d3-analytics-dashboard] [           main] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page template: index
+2026-07-07T12:26:40.020+05:30  INFO 968 --- [d3-analytics-dashboard] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-07-07T12:26:40.047+05:30  INFO 968 --- [d3-analytics-dashboard] [           main] c.e.dashboard.DashboardApplication       : Started DashboardApplication in 10.05 seconds (process running for 11.713)
+2026-07-07T12:26:40.449+05:30  INFO 968 --- [d3-analytics-dashboard] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-07-07T12:26:40.451+05:30  INFO 968 --- [d3-analytics-dashboard] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-07-07T12:26:40.458+05:30  INFO 968 --- [d3-analytics-dashboard] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 5 ms
+2026-07-07T12:44:23.845+05:30  WARN 968 --- [d3-analytics-dashboard] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=1m14s517ms660µs900ns).
+2026-07-07T12:52:28.722+05:30  WARN 968 --- [d3-analytics-dashboard] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=4m34s445ms999µs700ns).
+2026-07-07T12:59:46.620+05:30  WARN 968 --- [d3-analytics-dashboard] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=4m17s831ms569µs800ns).
+2026-07-07T13:55:29.291+05:30  WARN 968 --- [d3-analytics-dashboard] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=47m12s508ms499µs600ns).

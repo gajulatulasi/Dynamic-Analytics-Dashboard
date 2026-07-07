@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>D3 Analytics Dashboard</title>
+    <link rel="stylesheet" href="/css/app.css">
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <h1>Analytics Dashboard</h1>
+        <p>Build live D3 charts from MySQL tables.</p>
+    </div>
+    <button id="refreshTablesBtn" class="ghost-btn" type="button">Refresh tables</button>
+</header>
+
+<main class="app-shell">
+    <aside class="sidebar">
+        <section class="panel">
+            <h2>Data Source</h2>
+            <label for="tableSelect">Database table</label>
+            <select id="tableSelect">
+                <option value="">Loading tables...</option>
+            </select>
+        </section>
+
+        <section class="panel">
+            <h2>Chart Setup</h2>
+            <label for="dimensionSelect">Dimensions</label>
+            <select id="dimensionSelect" multiple size="5"></select>
+
+            <label for="aggregationSelect">Aggregation</label>
+            <select id="aggregationSelect">
+                <option value="COUNT">Count rows</option>
+                <option value="SUM">Sum</option>
+                <option value="AVG">Average</option>
+                <option value="MIN">Minimum</option>
+                <option value="MAX">Maximum</option>
+            </select>
+
+            <label for="measureSelect">Measure</label>
+            <select id="measureSelect"></select>
+
+            <label for="chartTypeSelect">Chart type</label>
+            <select id="chartTypeSelect">
+                <option value="bar">Bar</option>
+                <option value="line">Line</option>
+                <option value="pie">Pie</option>
+            </select>
+
+            <label for="limitInput">Result limit</label>
+            <input id="limitInput" type="number" min="1" max="1000" value="100">
+        </section>
+
+        <section class="panel">
+            <div class="panel-title-row">
+                <h2>Filters</h2>
+                <button id="addFilterBtn" class="icon-btn" type="button" title="Add filter">+</button>
+            </div>
+            <div id="filters"></div>
+        </section>
+
+        <section class="panel">
+            <h2>Saved Dashboards</h2>
+            <div id="savedDashboards" class="saved-list"></div>
+        </section>
+    </aside>
+
+    <section class="workspace">
+        <div class="actionbar">
+            <div>
+                <h2 id="chartTitle">Select a table to start</h2>
+                <p id="chartSubtitle">Columns and filters will appear after metadata loads.</p>
+            </div>
+            <div class="actions">
+                <button id="runBtn" type="button">Run</button>
+                <button id="exportBtn" type="button" class="ghost-btn">Export CSV</button>
+                <button id="saveBtn" type="button" class="ghost-btn">Save</button>
+            </div>
+        </div>
+
+        <div id="status" class="status"></div>
+        <div id="drilldown" class="drilldown hidden">
+            <span id="drilldownText"></span>
+            <button id="clearDrilldownBtn" type="button" class="ghost-btn">Clear</button>
+        </div>
+        <div id="chart" class="chart-surface"></div>
+
+        <section class="stats-panel">
+            <div>
+                <h2>Statistical Summary</h2>
+                <p>Generated from the current aggregated metric values.</p>
+            </div>
+            <div id="statsGrid" class="stats-grid">
+                <div class="empty-stat">Run a query to generate statistics.</div>
+            </div>
+        </section>
+
+        <section class="data-panel">
+            <h2>Query Results</h2>
+            <div class="table-wrap">
+                <table id="resultsTable"></table>
+            </div>
+        </section>
+    </section>
+</main>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
