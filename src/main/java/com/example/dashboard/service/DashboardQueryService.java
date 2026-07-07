@@ -5,6 +5,7 @@ import com.example.dashboard.dto.ColumnInfo;
 import com.example.dashboard.dto.DashboardQueryRequest;
 import com.example.dashboard.dto.FilterCriterion;
 import com.example.dashboard.dto.FilterOperator;
+import com.example.dashboard.dto.TableDataRequest;
 import com.example.dashboard.dto.TableDataResponse;
 import org.springframework.stereotype.Service;
 
@@ -14,10 +15,13 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.StringJoiner;
 
 @Service
@@ -60,16 +64,59 @@ public class DashboardQueryService {
     }
 
     public TableDataResponse readTableData(String tableName, Integer limit) {
+        TableDataRequest request = new TableDataRequest();
+        request.setLimit(limit);
+        return readTableData(tableName, request);
+    }
+
+    public TableDataResponse readTableData(String tableName, TableDataRequest request) {
         if (!metadataService.tableExists(tableName)) {
             throw new IllegalArgumentException("Unknown table: " + tableName);
         }
 
         List<ColumnInfo> columns = metadataService.listColumns(tableName);
-        String sql = "SELECT * FROM " + quoteIdentifier(tableName) + " LIMIT " + safeLimit(limit);
+        Map<String, ColumnInfo> columnMap = columns.stream()
+                .collect(Collectors.toMap(ColumnInfo::name, Function.identity()));
+        List<FilterCriterion> filters = request == null || request.getFilters() == null
+                ? List.of()
+                : request.getFilters();
+        List<Object> parameters = new ArrayList<>();
+        List<String> filterParts = new ArrayList<>();
+
+        for (FilterCriterion filter : filters) {
+            if (filter.getColumn() == null || filter.getColumn().isBlank()
+                    || filter.getValue() == null || filter.getValue().isBlank()) {
+                continue;
+            }
+            ColumnInfo column = columnMap.get(filter.getColumn());
+            if (column == null) {
+                throw new IllegalArgumentException("Unknown column " + filter.getColumn() + " for table " + tableName);
+            }
+            if (filter.getOperator() == null) {
+                filter.setOperator(FilterOperator.EQ);
+            }
+            validateFilterOperator(column, filter.getOperator());
+            filterParts.add(filterExpression(filter));
+            parameters.add(filter.getOperator() == FilterOperator.CONTAINS
+                    ? "%" + filter.getValue() + "%"
+                    : filter.getValue());
+        }
+
+        StringBuilder sql = new StringBuilder("SELECT * FROM ");
+        sql.append(quoteIdentifier(tableName));
+        if (!filterParts.isEmpty()) {
+            sql.append(" WHERE ").append(String.join(" AND ", filterParts));
+        }
+        appendSortClause(sql, request, columnMap);
+        sql.append(" LIMIT ").append(safeLimit(request == null ? null : request.getLimit()));
 
         try (Connection connection = dataSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet rs = statement.executeQuery()) {
+             PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+            for (int i = 0; i < parameters.size(); i++) {
+                statement.setObject(i + 1, parameters.get(i));
+            }
+
+            try (ResultSet rs = statement.executeQuery()) {
             ResultSetMetaData metadata = rs.getMetaData();
             List<Map<String, Object>> rows = new ArrayList<>();
             while (rs.next()) {
@@ -80,6 +127,7 @@ public class DashboardQueryService {
                 rows.add(row);
             }
             return new TableDataResponse(tableName, columns, rows);
+            }
         } catch (SQLException ex) {
             throw new IllegalStateException("Unable to read table data for " + tableName, ex);
         }
@@ -176,6 +224,43 @@ public class DashboardQueryService {
         if (!metadataService.columnExists(tableName, columnName)) {
             throw new IllegalArgumentException("Unknown column " + columnName + " for table " + tableName);
         }
+    }
+
+    private void validateFilterOperator(ColumnInfo column, FilterOperator operator) {
+        if (operator == FilterOperator.CONTAINS && !isTextLike(column.sqlType())) {
+            throw new IllegalArgumentException("Contains filter is only supported for text fields");
+        }
+        if (List.of(FilterOperator.GT, FilterOperator.GTE, FilterOperator.LT, FilterOperator.LTE).contains(operator)
+                && !isComparable(column.sqlType())) {
+            throw new IllegalArgumentException("Comparison filters are only supported for numeric, date, and time fields");
+        }
+    }
+
+    private void appendSortClause(StringBuilder sql, TableDataRequest request, Map<String, ColumnInfo> columnMap) {
+        if (request == null || request.getSortColumn() == null || request.getSortColumn().isBlank()) {
+            return;
+        }
+        if (!columnMap.containsKey(request.getSortColumn())) {
+            throw new IllegalArgumentException("Unknown sort column " + request.getSortColumn());
+        }
+        String direction = "DESC".equalsIgnoreCase(request.getSortDirection()) ? "DESC" : "ASC";
+        sql.append(" ORDER BY ").append(quoteIdentifier(request.getSortColumn())).append(" ").append(direction);
+    }
+
+    private boolean isTextLike(int sqlType) {
+        return switch (sqlType) {
+            case Types.CHAR, Types.LONGNVARCHAR, Types.LONGVARCHAR, Types.NCHAR, Types.NVARCHAR, Types.VARCHAR -> true;
+            default -> false;
+        };
+    }
+
+    private boolean isComparable(int sqlType) {
+        return switch (sqlType) {
+            case Types.BIGINT, Types.DATE, Types.DECIMAL, Types.DOUBLE, Types.FLOAT, Types.INTEGER,
+                    Types.NUMERIC, Types.REAL, Types.SMALLINT, Types.TIME, Types.TIME_WITH_TIMEZONE,
+                    Types.TIMESTAMP, Types.TIMESTAMP_WITH_TIMEZONE, Types.TINYINT -> true;
+            default -> false;
+        };
     }
 
     private int safeLimit(Integer requestedLimit) {

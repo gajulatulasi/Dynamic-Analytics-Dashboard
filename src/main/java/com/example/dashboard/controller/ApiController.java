@@ -4,6 +4,7 @@ import com.example.dashboard.dto.ColumnInfo;
 import com.example.dashboard.dto.DashboardQueryRequest;
 import com.example.dashboard.dto.SaveDashboardRequest;
 import com.example.dashboard.dto.SavedDashboard;
+import com.example.dashboard.dto.TableDataRequest;
 import com.example.dashboard.dto.TableDataResponse;
 import com.example.dashboard.service.DashboardQueryService;
 import com.example.dashboard.service.MetadataService;
@@ -50,6 +51,12 @@ public class ApiController {
     public TableDataResponse tableData(@PathVariable String tableName,
                                        @RequestParam(defaultValue = "100") Integer limit) {
         return dashboardQueryService.readTableData(tableName, limit);
+    }
+
+    @PostMapping("/tables/{tableName}/data")
+    public TableDataResponse filteredTableData(@PathVariable String tableName,
+                                               @RequestBody TableDataRequest request) {
+        return dashboardQueryService.readTableData(tableName, request);
     }
 
     @PostMapping("/query")
