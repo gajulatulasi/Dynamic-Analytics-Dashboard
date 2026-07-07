@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Database Table Dashboard</title>
     <link rel="stylesheet" href="/css/app.css">
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 </head>
 <body>
 <header class="topbar">
@@ -56,6 +57,33 @@
 
         <div id="fieldBadges" class="field-badges"></div>
         <div id="dataStatus" class="status"></div>
+
+        <section class="data-chart-panel">
+            <div class="data-chart-controls">
+                <div>
+                    <h3>Result Chart</h3>
+                    <p>Chart is generated from the current filtered table result.</p>
+                </div>
+                <div>
+                    <label for="dataChartFieldSelect">Chart field</label>
+                    <select id="dataChartFieldSelect"></select>
+                </div>
+                <div>
+                    <label for="dataChartTypeSelect">Chart type</label>
+                    <select id="dataChartTypeSelect">
+                        <option value="bar">Bar</option>
+                        <option value="horizontalBar">Horizontal Bar</option>
+                        <option value="line">Line</option>
+                        <option value="area">Area</option>
+                        <option value="pie">Pie</option>
+                        <option value="donut">Donut</option>
+                    </select>
+                </div>
+            </div>
+            <div id="dataChart" class="data-chart-surface">
+                <div class="empty-stat">Load table data to generate a chart.</div>
+            </div>
+        </section>
 
         <div class="table-wrap raw-table-wrap">
             <table id="rawDataTable"></table>

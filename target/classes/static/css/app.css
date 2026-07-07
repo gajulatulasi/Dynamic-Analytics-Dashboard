@@ -303,6 +303,11 @@ button:disabled {
     stroke-width: 3;
 }
 
+.area-path {
+    fill: rgba(15, 118, 110, 0.18);
+    stroke: none;
+}
+
 .point {
     fill: var(--accent);
     stroke: white;
@@ -482,6 +487,53 @@ button:disabled {
     font-weight: 700;
 }
 
+.data-chart-panel {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin: 14px 0;
+    padding: 14px;
+}
+
+.data-chart-controls {
+    display: grid;
+    grid-template-columns: 1fr minmax(180px, 240px) minmax(140px, 180px);
+    gap: 14px;
+    align-items: end;
+    margin-bottom: 12px;
+}
+
+.data-chart-controls h3,
+.data-chart-controls p {
+    margin: 0;
+}
+
+.data-chart-controls h3 {
+    font-size: 16px;
+}
+
+.data-chart-controls p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.data-chart-surface {
+    min-height: 360px;
+    overflow: hidden;
+}
+
+.data-chart-surface svg {
+    width: 100%;
+    height: 360px;
+    display: block;
+}
+
+.chart-caption {
+    fill: var(--muted);
+    font-size: 13px;
+    font-weight: 800;
+}
+
 .raw-table-wrap {
     max-height: 580px;
     border: 1px solid var(--line);
@@ -556,6 +608,10 @@ th {
     }
 
     .data-filter-row {
+        grid-template-columns: 1fr;
+    }
+
+    .data-chart-controls {
         grid-template-columns: 1fr;
     }
 

@@ -18,12 +18,17 @@ const elements = {
     rowCount: document.querySelector("#dataRowCount"),
     fieldBadges: document.querySelector("#fieldBadges"),
     status: document.querySelector("#dataStatus"),
+    chartFieldSelect: document.querySelector("#dataChartFieldSelect"),
+    chartTypeSelect: document.querySelector("#dataChartTypeSelect"),
+    chart: document.querySelector("#dataChart"),
     table: document.querySelector("#rawDataTable")
 };
 
 elements.loadButton.addEventListener("click", loadSelectedTableData);
 elements.tableSelect.addEventListener("change", loadSelectedTableData);
 elements.addFilterButton.addEventListener("click", () => addFilterRow());
+elements.chartFieldSelect.addEventListener("change", renderResultChart);
+elements.chartTypeSelect.addEventListener("change", renderResultChart);
 elements.clearFiltersButton.addEventListener("click", () => {
     elements.filters.innerHTML = "";
     if (state.columns.length) {
@@ -82,7 +87,9 @@ async function loadSelectedTableData() {
         if (!elements.filters.children.length) {
             addFilterRow();
         }
+        syncChartFields();
         renderData(data.tableName, state.columns, state.rows);
+        renderResultChart();
         setStatus(`Loaded ${state.rows.length} rows.`);
     } catch (error) {
         setError(error.message);
@@ -173,7 +180,7 @@ function renderData(tableName, columns, rows) {
 
 function headerCellHtml(column) {
     const sorted = state.sortColumn === column;
-    const indicator = sorted ? (state.sortDirection === "ASC" ? "▲" : "▼") : "";
+    const indicator = sorted ? (state.sortDirection === "ASC" ? "ASC" : "DESC") : "";
     const label = sorted ? `${column} ${indicator}` : column;
     return `
         <th>
@@ -197,6 +204,265 @@ function bindSortHeaders() {
             loadSelectedTableData();
         });
     });
+}
+
+function syncChartFields() {
+    const currentValue = elements.chartFieldSelect.value;
+    elements.chartFieldSelect.innerHTML = optionHtml("", "Select a field") +
+        state.columns.map(column => optionHtml(column.name, fieldLabel(column), currentValue)).join("");
+
+    if (currentValue && state.columns.some(column => column.name === currentValue)) {
+        elements.chartFieldSelect.value = currentValue;
+        return;
+    }
+    const preferred = state.columns.find(column => isTextColumn(column)) || state.columns[0];
+    elements.chartFieldSelect.value = preferred ? preferred.name : "";
+}
+
+function renderResultChart() {
+    elements.chart.innerHTML = "";
+    if (!state.rows.length) {
+        elements.chart.innerHTML = `<div class="empty-stat">No result rows available for charting.</div>`;
+        return;
+    }
+
+    const field = elements.chartFieldSelect.value;
+    if (!field) {
+        elements.chart.innerHTML = `<div class="empty-stat">Select a field to generate a chart.</div>`;
+        return;
+    }
+
+    const data = groupedCounts(field);
+    if (!data.length) {
+        elements.chart.innerHTML = `<div class="empty-stat">No values found for ${escapeHtml(field)}.</div>`;
+        return;
+    }
+
+    switch (elements.chartTypeSelect.value) {
+        case "horizontalBar":
+            renderDataHorizontalBarChart(data, field);
+            break;
+        case "line":
+            renderDataLineChart(data, field);
+            break;
+        case "area":
+            renderDataAreaChart(data, field);
+            break;
+        case "pie":
+            renderDataPieChart(data, field, false);
+            break;
+        case "donut":
+            renderDataPieChart(data, field, true);
+            break;
+        default:
+            renderDataBarChart(data, field);
+    }
+}
+
+function groupedCounts(field) {
+    const counts = new Map();
+    state.rows.forEach(row => {
+        const rawValue = row[field];
+        const key = rawValue === null || rawValue === undefined || rawValue === "" ? "(blank)" : String(rawValue);
+        counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    return Array.from(counts, ([label, count]) => ({label, count}))
+        .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+        .slice(0, 20);
+}
+
+function renderDataBarChart(data, field) {
+    const {svg, width, height, margin} = createDataChartSvg();
+    const innerWidth = width - margin.left - margin.right;
+    const innerHeight = height - margin.top - margin.bottom;
+    const group = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+    const x = d3.scaleBand()
+        .domain(data.map(item => item.label))
+        .range([0, innerWidth])
+        .padding(0.2);
+    const y = d3.scaleLinear()
+        .domain([0, d3.max(data, item => item.count) || 0])
+        .nice()
+        .range([innerHeight, 0]);
+
+    group.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${innerHeight})`)
+        .call(d3.axisBottom(x).tickFormat(label => truncate(label, 14)))
+        .selectAll("text")
+        .attr("transform", "rotate(-35)")
+        .style("text-anchor", "end");
+    group.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(6));
+    group.append("text")
+        .attr("x", 0)
+        .attr("y", -8)
+        .attr("class", "chart-caption")
+        .text(`Rows grouped by ${field}`);
+
+    group.selectAll(".bar")
+        .data(data)
+        .enter()
+        .append("rect")
+        .attr("class", "bar")
+        .attr("x", item => x(item.label))
+        .attr("y", item => y(item.count))
+        .attr("width", x.bandwidth())
+        .attr("height", item => innerHeight - y(item.count))
+        .append("title")
+        .text(item => `${item.label}: ${item.count}`);
+}
+
+function renderDataHorizontalBarChart(data, field) {
+    const {svg, width, height, margin} = createDataChartSvg();
+    const innerWidth = width - margin.left - margin.right;
+    const innerHeight = height - margin.top - margin.bottom;
+    const group = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+    const y = d3.scaleBand()
+        .domain(data.map(item => item.label))
+        .range([0, innerHeight])
+        .padding(0.2);
+    const x = d3.scaleLinear()
+        .domain([0, d3.max(data, item => item.count) || 0])
+        .nice()
+        .range([0, innerWidth]);
+
+    group.append("g").attr("class", "axis").call(d3.axisLeft(y).tickFormat(label => truncate(label, 18)));
+    group.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${innerHeight})`)
+        .call(d3.axisBottom(x).ticks(6));
+    group.append("text")
+        .attr("x", 0)
+        .attr("y", -8)
+        .attr("class", "chart-caption")
+        .text(`Rows grouped by ${field}`);
+
+    group.selectAll(".bar")
+        .data(data)
+        .enter()
+        .append("rect")
+        .attr("class", "bar")
+        .attr("x", 0)
+        .attr("y", item => y(item.label))
+        .attr("width", item => x(item.count))
+        .attr("height", y.bandwidth())
+        .append("title")
+        .text(item => `${item.label}: ${item.count}`);
+}
+
+function renderDataLineChart(data, field) {
+    const {svg, width, height, margin} = createDataChartSvg();
+    const innerWidth = width - margin.left - margin.right;
+    const innerHeight = height - margin.top - margin.bottom;
+    const group = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+    const x = d3.scalePoint()
+        .domain(data.map(item => item.label))
+        .range([0, innerWidth])
+        .padding(0.5);
+    const y = d3.scaleLinear()
+        .domain([0, d3.max(data, item => item.count) || 0])
+        .nice()
+        .range([innerHeight, 0]);
+    const line = d3.line()
+        .x(item => x(item.label))
+        .y(item => y(item.count));
+
+    group.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${innerHeight})`)
+        .call(d3.axisBottom(x).tickFormat(label => truncate(label, 14)))
+        .selectAll("text")
+        .attr("transform", "rotate(-35)")
+        .style("text-anchor", "end");
+    group.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(6));
+    group.append("text")
+        .attr("x", 0)
+        .attr("y", -8)
+        .attr("class", "chart-caption")
+        .text(`Rows grouped by ${field}`);
+    group.append("path").datum(data).attr("class", "line-path").attr("d", line);
+    group.selectAll(".point")
+        .data(data)
+        .enter()
+        .append("circle")
+        .attr("class", "point")
+        .attr("cx", item => x(item.label))
+        .attr("cy", item => y(item.count))
+        .attr("r", 5)
+        .append("title")
+        .text(item => `${item.label}: ${item.count}`);
+}
+
+function renderDataAreaChart(data, field) {
+    const {svg, width, height, margin} = createDataChartSvg();
+    const innerWidth = width - margin.left - margin.right;
+    const innerHeight = height - margin.top - margin.bottom;
+    const group = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+    const x = d3.scalePoint()
+        .domain(data.map(item => item.label))
+        .range([0, innerWidth])
+        .padding(0.5);
+    const y = d3.scaleLinear()
+        .domain([0, d3.max(data, item => item.count) || 0])
+        .nice()
+        .range([innerHeight, 0]);
+    const area = d3.area()
+        .x(item => x(item.label))
+        .y0(innerHeight)
+        .y1(item => y(item.count));
+    const line = d3.line()
+        .x(item => x(item.label))
+        .y(item => y(item.count));
+
+    group.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${innerHeight})`)
+        .call(d3.axisBottom(x).tickFormat(label => truncate(label, 14)))
+        .selectAll("text")
+        .attr("transform", "rotate(-35)")
+        .style("text-anchor", "end");
+    group.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(6));
+    group.append("text")
+        .attr("x", 0)
+        .attr("y", -8)
+        .attr("class", "chart-caption")
+        .text(`Rows grouped by ${field}`);
+    group.append("path").datum(data).attr("class", "area-path").attr("d", area);
+    group.append("path").datum(data).attr("class", "line-path").attr("d", line);
+}
+
+function renderDataPieChart(data, field, donut) {
+    const {svg, width, height} = createDataChartSvg();
+    const radius = Math.min(width, height) / 2 - 44;
+    const group = svg.append("g").attr("transform", `translate(${width / 2},${height / 2})`);
+    const color = d3.scaleOrdinal(d3.schemeTableau10);
+    const pie = d3.pie().value(item => item.count);
+    const arc = d3.arc().innerRadius(donut ? radius * 0.55 : 0).outerRadius(radius);
+
+    svg.append("text")
+        .attr("x", 24)
+        .attr("y", 24)
+        .attr("class", "chart-caption")
+        .text(`Rows grouped by ${field}`);
+
+    group.selectAll("path")
+        .data(pie(data))
+        .enter()
+        .append("path")
+        .attr("class", "slice")
+        .attr("d", arc)
+        .attr("fill", slice => color(slice.data.label))
+        .append("title")
+        .text(slice => `${slice.data.label}: ${slice.data.count}`);
+}
+
+function createDataChartSvg() {
+    const bounds = elements.chart.getBoundingClientRect();
+    const width = Math.max(bounds.width - 32, 640);
+    const height = 360;
+    const margin = {top: 34, right: 24, bottom: 92, left: 62};
+    const svg = d3.select(elements.chart).append("svg").attr("viewBox", `0 0 ${width} ${height}`);
+    return {svg, width, height, margin};
 }
 
 function operatorsForColumn(column) {
@@ -270,6 +536,8 @@ function clearData() {
     elements.rowCount.textContent = "";
     elements.fieldBadges.innerHTML = "";
     elements.filters.innerHTML = "";
+    elements.chartFieldSelect.innerHTML = "";
+    elements.chart.innerHTML = `<div class="empty-stat">Load table data to generate a chart.</div>`;
     elements.table.innerHTML = "";
     setStatus("Select a table to view its data.");
 }
@@ -296,4 +564,9 @@ function escapeHtml(value) {
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#039;");
+}
+
+function truncate(value, length) {
+    const text = String(value);
+    return text.length > length ? `${text.slice(0, length - 1)}...` : text;
 }
