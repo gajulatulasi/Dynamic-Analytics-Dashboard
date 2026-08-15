@@ -11,8 +11,8 @@ public class HomeController {
         return "index";
     }
 
-    @GetMapping("/data-dashboard")
-    public String dataDashboard() {
-        return "data-dashboard";
-    }
+	/*
+	 * @GetMapping("/data-dashboard") public String dataDashboard() { return
+	 * "data-dashboard"; }
+	 */
 }

@@ -64,19 +64,15 @@ public class ApiController {
         return dashboardQueryService.runQuery(request);
     }
 
-    @GetMapping("/dashboards")
-    public List<SavedDashboard> dashboards() {
-        return savedDashboardService.list();
-    }
-
-    @PostMapping("/dashboards")
-    public SavedDashboard saveDashboard(@RequestBody SaveDashboardRequest request) {
-        return savedDashboardService.save(request);
-    }
-
-    @DeleteMapping("/dashboards/{id}")
-    public ResponseEntity<Void> deleteDashboard(@PathVariable long id) {
-        savedDashboardService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
+	/*
+	 * @GetMapping("/dashboards") public List<SavedDashboard> dashboards() { return
+	 * savedDashboardService.list(); }
+	 * 
+	 * @PostMapping("/dashboards") public SavedDashboard saveDashboard(@RequestBody
+	 * SaveDashboardRequest request) { return savedDashboardService.save(request); }
+	 * 
+	 * @DeleteMapping("/dashboards/{id}") public ResponseEntity<Void>
+	 * deleteDashboard(@PathVariable long id) { savedDashboardService.delete(id);
+	 * return ResponseEntity.noContent().build(); }
+	 */
 }

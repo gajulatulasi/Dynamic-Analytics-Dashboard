@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">D3 Analytics Dashboard Solution Architecture</title>
+  <desc id="desc">Presentation diagram showing Spring Boot MVC, MySQL, metadata APIs, table-data dashboard, analytics dashboard, filters, sorting, D3 charts, and Docker deployment.</desc>
+  <defs>
+    <linearGradient id="headerGradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0b1720"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.18"/>
+    </filter>
+    <marker id="arrow" markerWidth="14" markerHeight="14" refX="10" refY="7" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L12,7 L2,12 Z" fill="#334155"/>
+    </marker>
+    <style>
+      .bg { fill: #f5f7fb; }
+      .title { fill: #ffffff; font: 800 46px Arial, sans-serif; letter-spacing: 0; }
+      .subtitle { fill: #cbd5e1; font: 400 22px Arial, sans-serif; }
+      .section-title { fill: #0f172a; font: 800 24px Arial, sans-serif; }
+      .label { fill: #1f2937; font: 800 22px Arial, sans-serif; }
+      .small { fill: #475569; font: 400 17px Arial, sans-serif; }
+      .tiny { fill: #64748b; font: 700 14px Arial, sans-serif; }
+      .card { fill: #ffffff; stroke: #dbe3ef; stroke-width: 2; filter: url(#shadow); }
+      .module { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; }
+      .accent { fill: #0f766e; }
+      .accent2 { fill: #2563eb; }
+      .accent3 { fill: #b45309; }
+      .soft-green { fill: #ecfdf5; stroke: #86efac; }
+      .soft-blue { fill: #eff6ff; stroke: #93c5fd; }
+      .soft-orange { fill: #fff7ed; stroke: #fdba74; }
+      .soft-purple { fill: #f5f3ff; stroke: #c4b5fd; }
+      .line { stroke: #334155; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .thin-line { stroke: #94a3b8; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .icon-stroke { stroke: #ffffff; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .db-line { stroke: #0f766e; stroke-width: 4; fill: none; }
+      .chart-bar { fill: #0f766e; }
+      .chart-line { stroke: #2563eb; stroke-width: 5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1600" height="900"/>
+  <rect x="0" y="0" width="1600" height="128" fill="url(#headerGradient)"/>
+  <text class="title" x="64" y="58">Dynamic D3 Analytics Dashboard</text>
+  <text class="subtitle" x="66" y="94">Spring Boot MVC + MySQL + D3.js solution for metadata-driven dashboards, filtering, sorting, and visualization</text>
+
+  <rect class="card" x="64" y="172" rx="18" ry="18" width="360" height="610"/>
+  <text class="section-title" x="96" y="218">User Interface</text>
+
+  <rect class="module soft-blue" x="96" y="252" rx="14" ry="14" width="296" height="138"/>
+  <circle class="accent2" cx="132" cy="292" r="18"/>
+  <path class="icon-stroke" d="M124 292h16M132 284v16"/>
+  <text class="label" x="164" y="292">Analytics Dashboard</text>
+  <text class="small" x="122" y="326">Select table, dimensions,</text>
+  <text class="small" x="122" y="350">measure, filters, chart type</text>
+
+  <rect class="module soft-green" x="96" y="420" rx="14" ry="14" width="296" height="156"/>
+  <circle class="accent" cx="132" cy="462" r="18"/>
+  <path class="icon-stroke" d="M122 456h20M122 466h20"/>
+  <text class="label" x="164" y="462">Table Data Dashboard</text>
+  <text class="small" x="122" y="496">Browse rows by table,</text>
+  <text class="small" x="122" y="520">filter by field type, sort by</text>
+  <text class="small" x="122" y="544">clicking table headings</text>
+
+  <rect class="module soft-purple" x="96" y="606" rx="14" ry="14" width="296" height="120"/>
+  <text class="label" x="122" y="650">D3 Visualizations</text>
+  <text class="small" x="122" y="682">Bar, horizontal bar, line,</text>
+  <text class="small" x="122" y="706">area, pie, donut charts</text>
+
+  <rect class="card" x="504" y="172" rx="18" ry="18" width="420" height="610"/>
+  <text class="section-title" x="536" y="218">Spring Boot MVC Backend</text>
+
+  <rect class="module soft-orange" x="536" y="252" rx="14" ry="14" width="356" height="128"/>
+  <text class="label" x="566" y="294">Metadata APIs</text>
+  <text class="small" x="566" y="326">GET /api/tables</text>
+  <text class="small" x="566" y="350">GET /api/tables/{table}/columns</text>
+
+  <rect class="module soft-blue" x="536" y="410" rx="14" ry="14" width="356" height="146"/>
+  <text class="label" x="566" y="452">Query APIs</text>
+  <text class="small" x="566" y="484">POST /api/query</text>
+  <text class="small" x="566" y="508">POST /api/tables/{table}/data</text>
+  <text class="small" x="566" y="532">Dynamic SQL with validation</text>
+
+  <rect class="module soft-green" x="536" y="586" rx="14" ry="14" width="356" height="140"/>
+  <text class="label" x="566" y="628">Backend Services</text>
+  <text class="small" x="566" y="660">MetadataService</text>
+  <text class="small" x="566" y="684">DashboardQueryService</text>
+  <text class="small" x="566" y="708">SavedDashboardService</text>
+
+  <rect class="card" x="1004" y="172" rx="18" ry="18" width="532" height="610"/>
+  <text class="section-title" x="1036" y="218">Database and Deployment</text>
+
+  <rect class="module soft-green" x="1036" y="252" rx="14" ry="14" width="220" height="206"/>
+  <ellipse cx="1146" cy="292" rx="72" ry="28" fill="#ecfdf5" stroke="#0f766e" stroke-width="4"/>
+  <path class="db-line" d="M1074 292v88c0 16 32 28 72 28s72-12 72-28v-88"/>
+  <ellipse cx="1146" cy="380" rx="72" ry="28" fill="none" stroke="#0f766e" stroke-width="4"/>
+  <text class="label" x="1080" y="438">MySQL 8</text>
+
+  <rect class="module soft-blue" x="1286" y="252" rx="14" ry="14" width="218" height="206"/>
+  <text class="label" x="1320" y="298">Tables</text>
+  <text class="small" x="1320" y="334">customers</text>
+  <text class="small" x="1320" y="360">employees</text>
+  <text class="small" x="1320" y="386">complaint</text>
+  <text class="small" x="1320" y="412">officer</text>
+  <text class="small" x="1320" y="438">video_call</text>
+
+  <rect class="module soft-orange" x="1036" y="494" rx="14" ry="14" width="468" height="110"/>
+  <text class="label" x="1066" y="538">Saved Dashboards</text>
+  <text class="small" x="1066" y="570">Configurations stored in saved_dashboards</text>
+
+  <rect class="module soft-purple" x="1036" y="634" rx="14" ry="14" width="468" height="92"/>
+  <text class="label" x="1066" y="674">Docker Compose</text>
+  <text class="small" x="1066" y="704">App container + MySQL container + seeded data</text>
+
+  <path class="line" d="M424 324 C458 324 466 324 504 324"/>
+  <path class="line" d="M424 500 C458 500 466 500 504 500"/>
+  <path class="line" d="M924 324 C958 324 966 324 1004 324"/>
+  <path class="line" d="M924 500 C958 500 966 500 1004 500"/>
+  <path class="thin-line" d="M714 380 L714 410"/>
+  <path class="thin-line" d="M714 556 L714 586"/>
+  <path class="thin-line" d="M1256 356 L1286 356"/>
+
+  <rect x="64" y="816" rx="16" ry="16" width="1472" height="54" fill="#ffffff" stroke="#dbe3ef" stroke-width="2"/>
+  <text class="tiny" x="96" y="848">Flow:</text>
+  <text class="small" x="144" y="849">User selects table and fields</text>
+  <path class="thin-line" d="M358 843 L410 843"/>
+  <text class="small" x="432" y="849">Spring Boot validates metadata</text>
+  <path class="thin-line" d="M694 843 L746 843"/>
+  <text class="small" x="768" y="849">MySQL executes dynamic SQL</text>
+  <path class="thin-line" d="M1028 843 L1080 843"/>
+  <text class="small" x="1102" y="849">JSON result renders table, statistics, and D3 charts</text>
+
+  <g transform="translate(116,635)">
+    <rect class="chart-bar" x="0" y="32" width="20" height="48" rx="4"/>
+    <rect class="chart-bar" x="34" y="12" width="20" height="68" rx="4"/>
+    <rect class="chart-bar" x="68" y="42" width="20" height="38" rx="4"/>
+    <path class="chart-line" d="M112 70 L142 42 L172 54 L202 18"/>
+    <circle cx="252" cy="44" r="36" fill="#2563eb"/>
+    <path d="M252 44 L252 8 A36 36 0 0 1 286 56 Z" fill="#b45309"/>
+    <circle cx="252" cy="44" r="16" fill="#f5f3ff"/>
+  </g>
+</svg>
